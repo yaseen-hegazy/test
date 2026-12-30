@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RabbitMart WebView Test</title>
+</head>
+<body>
+  <h2>RabbitMart WebView Test</h2>
+  <p id="status">Waiting for the app...</p>
+  <p id="length"></p>
+  <p id="hash"></p>
+  <p id="device"></p>
+
+  <script>
+    // RabbitMart calls this function after the page loads.
+    window.initializeFromMobile = async function (payload) {
+      const token =
+        payload && typeof payload.token === "string"
+          ? payload.token
+          : "";
+
+      document.title = "CAPTURED";
+
+      const status = document.getElementById("status");
+      status.textContent = token
+        ? "SUCCESS: Session token received!"
+        : "Callback received, but no token was provided.";
+
+      document.getElementById("length").textContent =
+        "Token length: " + token.length;
+
+      document.getElementById("device").textContent =
+        "Device ID present: " + Boolean(payload.deviceId);
+
+      // Calculate SHA-256 locally.
+      // The raw token is never displayed, transmitted or stored.
+      if (token && window.crypto && crypto.subtle) {
+        const digest = await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(token)
+        );
+
+        const hash = Array.from(new Uint8Array(digest))
+          .map(b => b.toString(16).padStart(2, "0"))
+          .join("");
+
+        document.getElementById("hash").textContent =
+          "Token SHA-256: " + hash;
+      } else {
+        document.getElementById("hash").textContent =
+          "SHA-256 unavailable or token missing.";
+      }
+    };
+  </script>
+</body>
+</html>
